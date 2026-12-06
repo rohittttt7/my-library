@@ -33,10 +33,11 @@ function safeObjectPath(object) {
 }
 
 export function connectSupabase({ url, key, bucket = 'library-files', allowExistingAccess = false, fetchImpl = fetch }) {
+  validate(URL.canParse(url ?? ''), 500, 'Set SUPABASE_URL to your HTTPS Supabase project URL.');
   const base = new URL(url);
   validate(base.protocol === 'https:' && !base.username && !base.password, 500, 'Configure the HTTPS Supabase project URL.');
   validate(typeof key === 'string' && (key.startsWith('sb_secret_') || /^eyJ[\w-]+\.[\w-]+\.[\w-]+$/.test(key)), 500,
-    'Configure a server-side Supabase secret or legacy service role key.');
+    'Set SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY in Render Environment.');
   validate(/^[A-Za-z0-9_-]+$/.test(bucket), 500, 'Configure a valid Supabase bucket name.');
   const authorization = key.startsWith('sb_secret_') ? {} : { Authorization: `Bearer ${key}` };
   async function upstream(path, options = {}) {
@@ -266,7 +267,8 @@ export async function startRender() {
   const address = new URL(env.PUBLIC_ORIGIN || env.RENDER_EXTERNAL_URL);
   validate(address.protocol === 'https:', 500, 'Configure the HTTPS address of the Render service.');
   const allowExistingAccess = address.origin === 'https://my-library-ilur.onrender.com';
-  const store = connectSupabase({ url: env.SUPABASE_URL, key: env.SUPABASE_SECRET_KEY || env.SUPABASE_SERVICE_ROLE_KEY,
+  const supabaseUrl = env.SUPABASE_URL?.trim() || (allowExistingAccess ? 'https://ilpzxanjzivctiqupwta.supabase.co' : undefined);
+  const store = connectSupabase({ url: supabaseUrl, key: env.SUPABASE_SECRET_KEY?.trim() || env.SUPABASE_SERVICE_ROLE_KEY?.trim(),
     bucket: env.SUPABASE_BUCKET || 'library-files', allowExistingAccess });
   const portal = makePortal({ origin: address.origin, username: env.LIBRARY_ACCESS_USER, password: env.LIBRARY_ACCESS_PASSWORD, allowExistingAccess, store });
   await store.verify();

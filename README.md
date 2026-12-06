@@ -27,7 +27,7 @@ Use the existing Render Docker web service and its linked GitHub repository and 
 
 Set these values under Environment on the existing service. Keep the credentials in Render's environment settings. [Render environment settings](https://render.com/docs/configure-environment-variables)
 
-- `SUPABASE_URL` is the existing Supabase project's HTTPS URL.
+- `SUPABASE_URL` is the existing Supabase project's HTTPS URL. The existing `my-library-ilur.onrender.com` service defaults to its project URL when this variable is missing.
 - `SUPABASE_SECRET_KEY` is the server-side Supabase secret. `SUPABASE_SERVICE_ROLE_KEY` also works for a legacy credential.
 - `SUPABASE_BUCKET` is the private bucket if it uses a name other than `library-files`.
 - `LIBRARY_ACCESS_PASSWORD` is a shared password of at least 16 characters. It is required for new deployments. The existing Render service uses its current access settings until a password is configured. `LIBRARY_ACCESS_USER` defaults to `ruby`. The browser prompts for the password when configured.
